@@ -1,0 +1,11 @@
+# Ignore uploads
+/uploads/
+
+# Ignore config with db passwords
+/config/db.php
+
+# Ignore system files
+*.log
+*.env
+*.DS_Store
+Thumbs.db
