@@ -1,0 +1,23 @@
+.profile-pic-wrapper:hover .edit-icon-pic {
+  display: inline-block !important;
+}
+
+.profile-name:hover .edit-icon-name {
+  display: inline-block !important;
+}
+.edit-icon-pic,
+.edit-icon-name {
+  opacity: 1;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.profile-pic-wrapper:hover .edit-icon-pic,
+.profile-name:hover .edit-icon-name {
+  opacity: 1;
+}
+
+.profile-name-container:hover .edit-icon-name {
+  display: inline !important;
+}
+
+

@@ -21,7 +21,7 @@ class User
     public function signup(string $fullname, string $email, string $password, int $age, string $profilePic): bool
     {
         $hash = password_hash($password, PASSWORD_BCRYPT);
-        $stmt = $this->conn->prepare("INSERT INTO $this->table (fullname,email,password,age,profile_pic) VALUES (?,?,?,?,?)");
+        $stmt = $this->conn->prepare("INSERT INTO $this->table (full_name,email,password,age,profile_pic) VALUES (?,?,?,?,?)");
         $stmt->bind_param("sssis", $fullname, $email, $hash, $age, $profilePic);
         return $stmt->execute();
     }
@@ -41,9 +41,25 @@ class User
 
     public function getById(int $id): ?array
     {
-        $stmt = $this->conn->prepare("SELECT id, fullname, email, age, profile_pic, created_at FROM $this->table WHERE id=?");
+        $stmt = $this->conn->prepare("SELECT id, full_name, email, age, profile_pic, created_at FROM $this->table WHERE id=?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
         return $stmt->get_result()->fetch_assoc() ?: null;
+    }
+
+    public function update($id, $data)
+    {
+        $fields = [];
+        $params = [];
+
+        foreach ($data as $key => $value) {
+            $fields[] = "$key = ?";
+            $params[] = $value;
+        }
+
+        $params[] = $id;
+        $sql = "UPDATE users SET " . implode(',', $fields) . " WHERE id = ?";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
     }
 }

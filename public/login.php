@@ -44,6 +44,9 @@ include "header.php";
                     </div>
                     <button class="btn btn-primary w-100">Login</button>
                 </form>
+                <div class="text-center mt-3">
+                    <small>Don’t have an account? <a href="signup.php">Create one</a></small>
+                </div>
             </div>
         </div>
     </div>

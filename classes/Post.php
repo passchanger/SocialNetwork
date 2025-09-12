@@ -17,44 +17,31 @@ class Post
         return $this->conn->insert_id;
     }
 
-    public function delete(int $userId, int $postId): bool
+    public function listAll()
     {
-        $stmt = $this->conn->prepare("DELETE FROM $this->table WHERE id=? AND user_id=?");
-        $stmt->bind_param("ii", $postId, $userId);
-        $stmt->execute();
-        return $stmt->affected_rows > 0;
-    }
-
-    public function listAll(): array
-    {
-        $sql = "SELECT p.*, u.fullname, u.profile_pic,
-                   COALESCE(SUM(r.reaction='like'),0) AS likes,
-                   COALESCE(SUM(r.reaction='dislike'),0) AS dislikes
-            FROM posts p
-            JOIN users u ON u.id=p.user_id
-            LEFT JOIN post_reactions r ON r.post_id=p.id
-            GROUP BY p.id
-            ORDER BY p.created_at DESC";
+        $sql = "SELECT p.*, u.full_name, u.profile_pic,
+                (SELECT COUNT(*) FROM post_reactions WHERE post_id=p.id AND reaction='like') AS likes,
+                (SELECT COUNT(*) FROM post_reactions WHERE post_id=p.id AND reaction='dislike') AS dislikes
+                FROM posts p
+                JOIN users u ON p.user_id = u.id
+                ORDER BY p.created_at DESC";
         $result = $this->conn->query($sql);
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    public function react(int $userId, int $postId, string $reaction): array
+    public function getById($id)
     {
-        $reaction = $reaction === 'dislike' ? 'dislike' : 'like';
-        $stmt = $this->conn->prepare("INSERT INTO post_reactions (post_id, user_id, reaction) VALUES (?,?,?)
-            ON DUPLICATE KEY UPDATE reaction=VALUES(reaction)");
-        $stmt->bind_param("iis", $postId, $userId, $reaction);
+        $stmt = $this->conn->prepare("SELECT * FROM posts WHERE id = ?");
+        $stmt->bind_param("i", $id);
         $stmt->execute();
+        $result = $stmt->get_result();
+        return $result->fetch_assoc();
+    }
 
-        $sql = "SELECT 
-                  COALESCE(SUM(reaction='like'),0) AS likes,
-                  COALESCE(SUM(reaction='dislike'),0) AS dislikes
-                FROM post_reactions WHERE post_id=?";
-        $stmt2 = $this->conn->prepare($sql);
-        $stmt2->bind_param("i", $postId);
-        $stmt2->execute();
-        $result = $stmt2->get_result()->fetch_assoc();
-        return ['likes' => (int)$result['likes'], 'dislikes' => (int)$result['dislikes']];
+    public function delete($id)
+    {
+        $stmt = $this->conn->prepare("DELETE FROM posts WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        return $stmt->execute();
     }
 }
